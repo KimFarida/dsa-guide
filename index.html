@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA Master Guide</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0D0D0D; color: #E8E8E8; font-family: 'IBM Plex Mono', 'Courier New', monospace; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #111; }
+    ::-webkit-scrollbar-thumb { background: #2A2A2A; border-radius: 3px; }
+    input::placeholder { color: #444; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const topics = [
+      {
+        id: "math", label: "Math", color: "#FF6B6B",
+        sections: [
+          { title: "Core Concepts", items: ["Modular arithmetic: (a + b) % m == ((a % m) + (b % m)) % m","GCD / LCM: Euclidean algorithm in O(log n)","Prime sieve: Sieve of Eratosthenes for primes up to N in O(N log log N)","Fast exponentiation: binary exponentiation in O(log n)","Combinatorics: nCr with Pascal's triangle or modular inverse","Integer overflow: always think about constraints; use long/int64 when needed"] },
+          { title: "Must-Do Problems", items: ["LC 7 — Reverse Integer (overflow handling)","LC 50 — Pow(x,n) (fast exponentiation)","LC 204 — Count Primes (Sieve)","LC 149 — Max Points on a Line (GCD for slope)","LC 166 — Fraction to Recurring Decimal (long division simulation)","LC 1492 — The kth Factor of n"] },
+          { title: "Interview Pattern", items: ["When N is huge → think modular arithmetic or log tricks","Slope problems → reduce fractions via GCD","Power/root problems → binary exponentiation or Newton's method"] },
+        ],
+      },
+      {
+        id: "arrays-hashing", label: "Arrays & Hashing", color: "#4ECDC4",
+        sections: [
+          { title: "Core Concepts", items: ["HashMap for O(1) lookup: frequency counts, complement search, index storage","HashSet for O(1) membership: deduplication, cycle detection","Counting sort when values are bounded (use array as map)","Two-pass technique: first build map, then query","Coordinate compression for large value ranges"] },
+          { title: "Must-Do Problems", items: ["LC 1 — Two Sum (HashMap complement)","LC 49 — Group Anagrams (sorted string key)","LC 128 — Longest Consecutive Sequence (HashSet, O(n))","LC 347 — Top K Frequent Elements (bucket sort or heap)","LC 242 — Valid Anagram","LC 217 — Contains Duplicate","LC 229 — Majority Element II (Boyer-Moore voting)","LC 560 — Subarray Sum Equals K (prefix sum + hashmap)"] },
+          { title: "Interview Pattern", items: ["'Check if X exists' or 'count of X' → HashMap/HashSet","Frequency-based → count array or Counter","Pair sums → one-pass complement map"] },
+        ],
+      },
+      {
+        id: "line-sweep", label: "Line Sweep", color: "#45B7D1",
+        sections: [
+          { title: "Core Concepts", items: ["Convert intervals to events: (start, +1) and (end, -1)","Sort events, sweep left to right tracking running count","Used for: overlap detection, max simultaneous intervals, area union","Coordinate compression + difference array for range updates","Merge overlapping intervals before sweeping when needed"] },
+          { title: "Must-Do Problems", items: ["LC 253 — Meeting Rooms II (max overlap = min rooms needed)","LC 56 — Merge Intervals","LC 57 — Insert Interval","LC 218 — The Skyline Problem (sweep + max-heap)","LC 1851 — Minimum Interval to Include Each Query","LC 2406 — Divide Intervals Into Minimum Number of Groups"] },
+          { title: "Interview Pattern", items: ["Interval overlap count → events array + sort + sweep","Skyline-type → events + sorted structure (heap or multiset)","'How many overlap at time T' → difference array"] },
+        ],
+      },
+      {
+        id: "prefix-sum", label: "Prefix Sums / Max / Min", color: "#96CEB4",
+        sections: [
+          { title: "Core Concepts", items: ["prefix[i] = prefix[i-1] + arr[i]; range sum = prefix[r] - prefix[l-1]","2D prefix sum: grid[i][j] += grid[i-1][j] + grid[i][j-1] - grid[i-1][j-1]","Prefix XOR for range XOR queries","Prefix max/min: precompute for O(1) range extremes","Difference array: range add in O(1), reconstruct in O(n)","Key insight: subarray sum = k means find prefix[j] - prefix[i] == k"] },
+          { title: "Must-Do Problems", items: ["LC 303 — Range Sum Query Immutable","LC 304 — Range Sum Query 2D Immutable","LC 560 — Subarray Sum Equals K (prefix + hashmap)","LC 525 — Contiguous Array (transform 0→-1, find equal prefix)","LC 1480 — Running Sum of 1D Array","LC 974 — Subarray Sums Divisible by K","LC 238 — Product of Array Except Self (prefix + suffix product)"] },
+          { title: "Interview Pattern", items: ["Range sum queries → prefix sum","'Subarray sum = k' → prefix sum + hashmap","Range updates, point queries → difference array"] },
+        ],
+      },
+      {
+        id: "sliding-window", label: "Sliding Window & Two Pointers", color: "#FFEAA7",
+        sections: [
+          { title: "Core Concepts", items: ["Fixed window: maintain window of size k, slide right","Variable window: expand right, shrink left when condition violated","Two pointers (opposite ends): sorted array pair sums, palindromes","Two pointers (same direction): fast/slow for cycles, remove duplicates","Key invariant: window always satisfies a condition; shrink until it does","Use frequency map inside window for character/element tracking"] },
+          { title: "Must-Do Problems", items: ["LC 3 — Longest Substring Without Repeating Characters","LC 76 — Minimum Window Substring (hard, frequency matching)","LC 239 — Sliding Window Maximum (monotonic deque)","LC 424 — Longest Repeating Character Replacement","LC 567 — Permutation in String","LC 11 — Container With Most Water (two pointers)","LC 42 — Trapping Rain Water (two pointers or monotonic stack)","LC 15 — 3Sum (sort + two pointers)","LC 16 — 3Sum Closest","LC 209 — Minimum Size Subarray Sum"] },
+          { title: "Interview Pattern", items: ["Contiguous subarray/substring with constraint → sliding window","Sorted array + pair condition → two pointers from ends","Max in window → monotonic deque"] },
+        ],
+      },
+      {
+        id: "bit-manipulation", label: "Bit Manipulation", color: "#DDA0DD",
+        sections: [
+          { title: "Core Concepts", items: ["XOR properties: a^a=0, a^0=a, commutative & associative","Check bit k: (n >> k) & 1","Set bit k: n | (1 << k)","Clear bit k: n & ~(1 << k)","Lowest set bit: n & (-n)","Clear lowest set bit: n & (n-1) — used to count set bits","Power of 2: n > 0 && (n & (n-1)) == 0","Enumerate all subsets of n elements: iterate 0 to (1<<n)-1","Half adder: sum = a^b, carry = a&b","Full adder: repeat for multi-bit addition without + operator"] },
+          { title: "Must-Do Problems", items: ["LC 136 — Single Number (XOR all)","LC 137 — Single Number II (bit counting mod 3)","LC 260 — Single Number III (two unique numbers)","LC 191 — Number of 1 Bits (Hamming weight)","LC 338 — Counting Bits (DP + lowest set bit)","LC 371 — Sum of Two Integers (no + operator, bit adder)","LC 78 — Subsets (bitmask enumeration)","LC 201 — Bitwise AND of Numbers Range","LC 268 — Missing Number (XOR)"] },
+          { title: "Interview Pattern", items: ["Find unique element → XOR","Enumerate subsets → bitmask 0 to 2^n","Arithmetic without operators → bit adder pattern","Count set bits → n&(n-1) loop or built-in popcount"] },
+        ],
+      },
+      {
+        id: "recursion-backtracking", label: "Recursion, Backtracking & Memoization", color: "#F0E68C",
+        sections: [
+          { title: "Core Concepts", items: ["Backtracking template: choose → explore → unchoose","Prune early: check constraints before recursing deeper","Memoization: cache(state) → result; state must capture all relevant info","Top-down DP = recursion + memo; bottom-up = iteration + table","String backtracking: index pointer instead of slicing","Permutations vs combinations: order matters vs doesn't; use used[] or start index"] },
+          { title: "Must-Do Problems", items: ["LC 46 — Permutations","LC 78 — Subsets","LC 39 — Combination Sum","LC 40 — Combination Sum II (duplicates, sort + skip)","LC 51 — N-Queens (hard, classic backtracking)","LC 79 — Word Search (grid backtracking)","LC 131 — Palindrome Partitioning","LC 17 — Letter Combinations of a Phone Number","LC 698 — Partition to K Equal Sum Subsets","LC 10 — Regular Expression Matching (memo)"] },
+          { title: "Interview Pattern", items: ["Generate all possible X → backtracking","Overlapping subproblems → add memo dict","Duplicate candidates → sort first, skip same element at same depth"] },
+        ],
+      },
+      {
+        id: "sorting", label: "Sorting Algorithms", color: "#87CEEB",
+        sections: [
+          { title: "Core Concepts", items: ["Merge Sort: O(n log n) stable, divide-conquer, good for inversions","Quick Sort: O(n log n) avg, O(n²) worst, in-place; randomize pivot","Heap Sort: O(n log n), in-place, not stable","Counting Sort: O(n+k) for bounded integers","Radix Sort: O(nk) digit-by-digit using counting sort","Dutch National Flag (3-way partition): classify into 3 groups in O(n)","Inversion count: merge sort variant — count during merge step"] },
+          { title: "Must-Do Problems", items: ["LC 912 — Sort an Array (implement merge/quick sort from scratch)","LC 75 — Sort Colors (Dutch National Flag)","LC 315 — Count of Smaller Numbers After Self (merge sort inversions)","LC 493 — Reverse Pairs (merge sort variant)","LC 179 — Largest Number (custom comparator)","LC 148 — Sort List (merge sort on linked list)"] },
+          { title: "Interview Pattern", items: ["Count inversions → merge sort","Custom sort order → custom comparator (careful with transitivity)","Partition into groups → Dutch National Flag / quickselect"] },
+        ],
+      },
+      {
+        id: "binary-search", label: "Binary Search", color: "#98FB98",
+        sections: [
+          { title: "Core Concepts", items: ["Template: lo=0, hi=n-1; while lo<=hi: mid=(lo+hi)//2","Left bound (first true): hi=mid-1 when condition true","Right bound (last true): lo=mid+1 when condition true","Binary search on answer: define feasibility function, search over answer range","Rotated array: determine which half is sorted, binary search that half","Real-valued binary search: use epsilon for convergence"] },
+          { title: "Must-Do Problems", items: ["LC 704 — Binary Search (baseline)","LC 33 — Search in Rotated Sorted Array","LC 81 — Search in Rotated Sorted Array II (duplicates)","LC 153 — Find Minimum in Rotated Sorted Array","LC 34 — Find First and Last Position","LC 74 — Search a 2D Matrix","LC 875 — Koko Eating Bananas (binary search on answer)","LC 1011 — Capacity to Ship Packages (binary search on answer)","LC 410 — Split Array Largest Sum (binary search on answer)","LC 4 — Median of Two Sorted Arrays (hard, binary search)"] },
+          { title: "Interview Pattern", items: ["'Minimum/maximum X such that condition holds' → binary search on answer","Monotonic function over search space → binary search","Always ask: is the answer space monotonic?"] },
+        ],
+      },
+      {
+        id: "linked-lists", label: "Linked Lists", color: "#FFB6C1",
+        sections: [
+          { title: "Core Concepts", items: ["Fast/slow pointer: cycle detection, find middle, find cycle start","Dummy head node: simplifies edge cases at head","Reverse in-place: prev, curr, next pointer dance","Merge two sorted lists: iterative or recursive","In-place operations: no extra space beyond O(1) pointers","Floyd's cycle detection: slow moves 1, fast moves 2"] },
+          { title: "Must-Do Problems", items: ["LC 206 — Reverse Linked List","LC 21 — Merge Two Sorted Lists","LC 141 — Linked List Cycle (Floyd's)","LC 142 — Linked List Cycle II (find cycle start)","LC 19 — Remove Nth Node From End (two pointers, n-gap)","LC 23 — Merge K Sorted Lists (heap or divide-conquer)","LC 143 — Reorder List (find middle + reverse + merge)","LC 146 — LRU Cache (doubly linked list + hashmap)","LC 92 — Reverse Linked List II (reverse sublist)","LC 25 — Reverse Nodes in K-Group (hard)"] },
+          { title: "Interview Pattern", items: ["Middle / kth from end → fast/slow or two-pointer with gap","Cycle → Floyd's (O(1) space)","LRU/LFU → doubly linked list + hashmap"] },
+        ],
+      },
+      {
+        id: "stacks-queues", label: "Stacks, Queues & Monotonic Stacks", color: "#DEB887",
+        sections: [
+          { title: "Core Concepts", items: ["Monotonic increasing stack: pop when current > stack top (find next smaller)","Monotonic decreasing stack: pop when current < stack top (find next larger)","Classic stack uses: balanced parentheses, expression evaluation, undo","Deque as sliding window max/min: pop front (out of window), pop back (worse)","Stack for DFS simulation (iterative tree/graph traversal)","Two stacks → queue; two queues → stack"] },
+          { title: "Must-Do Problems", items: ["LC 20 — Valid Parentheses","LC 42 — Trapping Rain Water (monotonic stack)","LC 84 — Largest Rectangle in Histogram (classic mono stack)","LC 739 — Daily Temperatures (next greater element)","LC 496 — Next Greater Element I","LC 503 — Next Greater Element II (circular, mod trick)","LC 239 — Sliding Window Maximum (monotonic deque)","LC 155 — Min Stack","LC 232 — Implement Queue using Stacks","LC 85 — Maximal Rectangle (extend LC 84 row by row)"] },
+          { title: "Interview Pattern", items: ["Next greater/smaller element → monotonic stack","Max/min in sliding window → monotonic deque","Histogram-type area → monotonic stack with span tracking"] },
+        ],
+      },
+      {
+        id: "strings", label: "Strings & String Algorithms", color: "#20B2AA",
+        sections: [
+          { title: "Core Concepts", items: ["KMP: build failure function O(n), search O(n+m) — no backtracking","Rabin-Karp: rolling hash for O(n) average substring search","Z-algorithm: Z[i] = length of longest match of s[i:] with prefix","Manacher's: all palindromic substrings in O(n)","Trie: prefix tree for autocomplete, word existence in O(L)","String hashing: polynomial rolling hash for substring comparison","Anagram check: sort or frequency array"] },
+          { title: "Must-Do Problems", items: ["LC 28 — Find Index of First Occurrence (KMP)","LC 459 — Repeated Substring Pattern (KMP failure function)","LC 5 — Longest Palindromic Substring (Manacher or expand around center)","LC 647 — Palindromic Substrings","LC 6 — Zigzag Conversion","LC 271 — Encode and Decode Strings","LC 686 — Repeated String Match","LC 1044 — Longest Duplicate Substring (binary search + Rabin-Karp)"] },
+          { title: "Interview Pattern", items: ["Pattern matching → KMP or Rabin-Karp","All palindromes → Manacher's or expand-around-center","Prefix queries → Trie (covered under Tries topic)"] },
+        ],
+      },
+      {
+        id: "heaps", label: "Heaps, Priority Queues & SortedLists", color: "#FF8C00",
+        sections: [
+          { title: "Core Concepts", items: ["Min-heap: root is minimum; O(log n) push/pop, O(1) peek","Max-heap in Python: negate values","Top K pattern: maintain heap of size K","K-way merge: push (val, list_idx, elem_idx) into heap","Median maintenance: two heaps (max-heap left, min-heap right)","SortedList (from sortedcontainers): O(log n) add/remove, O(1) index","Heap heapify: O(n) build from array"] },
+          { title: "Must-Do Problems", items: ["LC 215 — Kth Largest Element (quickselect or heap)","LC 347 — Top K Frequent Elements","LC 295 — Find Median from Data Stream (two heaps)","LC 23 — Merge K Sorted Lists (heap)","LC 355 — Design Twitter (heap for feed)","LC 621 — Task Scheduler (greedy + heap)","LC 1046 — Last Stone Weight","LC 2542 — Maximum Subsequence Score (sort + min heap)","LC 480 — Sliding Window Median (two heaps or SortedList)"] },
+          { title: "Interview Pattern", items: ["Top K, Kth largest/smallest → heap of size K","Streaming median → two heaps balanced","K-way merge → heap with source tracking"] },
+        ],
+      },
+      {
+        id: "greedy", label: "Greedy, Intervals & Job Scheduling", color: "#9370DB",
+        sections: [
+          { title: "Core Concepts", items: ["Greedy correctness: prove exchange argument — swapping any two adjacent elements doesn't improve solution","Interval scheduling: sort by end time, always pick earliest ending compatible interval","Activity selection / non-overlapping: greedy by end time","Job scheduling with deadlines: sort by profit desc, use DSU or sorted slots","Huffman encoding: greedy min-heap for optimal prefix codes","Always validate: greedy works when local optimum = global optimum"] },
+          { title: "Must-Do Problems", items: ["LC 55 — Jump Game (greedy max reach)","LC 45 — Jump Game II (greedy BFS-style)","LC 435 — Non-overlapping Intervals (sort by end, count removals)","LC 452 — Minimum Number of Arrows to Burst Balloons","LC 134 — Gas Station (greedy, total gas check)","LC 135 — Candy (two-pass greedy)","LC 621 — Task Scheduler","LC 1353 — Maximum Number of Events That Can Be Attended","LC 1326 — Minimum Number of Taps (greedy + BFS on intervals)"] },
+          { title: "Interview Pattern", items: ["Interval selection → sort by end time, greedy pick","Jump/reach problems → track max reachable index","When greedy is wrong → fall back to DP"] },
+        ],
+      },
+      {
+        id: "range-queries", label: "Range Queries (Fenwick & Segment Trees)", color: "#CD853F",
+        sections: [
+          { title: "Core Concepts", items: ["Fenwick Tree (BIT): point update + prefix sum query in O(log n)","BIT update: i += i & (-i); query: i -= i & (-i)","Segment Tree: range query + range/point update in O(log n)","Lazy propagation: defer range updates for O(log n) range update","2D BIT: nested BIT for 2D range sum queries","When to use BIT vs Seg Tree: BIT simpler for prefix sums, Seg Tree for arbitrary range queries"] },
+          { title: "Must-Do Problems", items: ["LC 307 — Range Sum Query Mutable (BIT or Segment Tree)","LC 315 — Count of Smaller Numbers After Self (BIT + coordinate compress)","LC 493 — Reverse Pairs (BIT)","LC 327 — Count of Range Sum (merge sort or Seg Tree)","LC 732 — My Calendar III (segment tree with lazy prop)","LC 2407 — Longest Increasing Subsequence II (Seg Tree for range max)"] },
+          { title: "Interview Pattern", items: ["Mutable range sum → BIT","Range min/max with updates → Segment Tree","Inversion count → BIT + coordinate compression"] },
+        ],
+      },
+      {
+        id: "divide-conquer", label: "Divide & Conquer", color: "#6495ED",
+        sections: [
+          { title: "Core Concepts", items: ["Split problem in half, solve each, merge in O(n) or O(n log n)","Master theorem: T(n) = aT(n/b) + f(n)","Merge step is where the work happens","Closest pair of points: O(n log n) with strip optimization","Karatsuba multiplication: 3 recursive calls vs 4 for large integers","Key insight: works when combining two half-solutions is cheaper than solving whole"] },
+          { title: "Must-Do Problems", items: ["LC 23 — Merge K Sorted Lists (D&C merge)","LC 148 — Sort List (merge sort D&C)","LC 315 — Count of Smaller Numbers (merge sort)","LC 932 — Beautiful Array (D&C construction)","LC 169 — Majority Element (D&C variant)","LC 4 — Median of Two Sorted Arrays","LC 53 — Maximum Subarray (Kadane's or D&C)"] },
+          { title: "Interview Pattern", items: ["Inversion / rank problems → merge sort D&C","Optimal substructure on halves → D&C + memoize if overlapping"] },
+        ],
+      },
+      {
+        id: "binary-trees", label: "Binary Trees", color: "#3CB371",
+        sections: [
+          { title: "Core Concepts", items: ["DFS: preorder (root-L-R), inorder (L-root-R), postorder (L-R-root)","Iterative DFS: explicit stack; inorder needs while loop + stack","BFS / Level order: queue, process level-by-level with size snapshot","LCA: recursion — if p and q found on opposite sides, current node is LCA","Path sum: DFS tracking running sum; any path requires more care (split at each node)","Serialize/deserialize: preorder with null markers","kth ancestor: binary lifting — ancestor[node][j] = ancestor[ancestor[node][j-1]][j-1]","Diameter: at each node, left_height + right_height; update global max"] },
+          { title: "Must-Do Problems", items: ["LC 104 — Maximum Depth of Binary Tree","LC 226 — Invert Binary Tree","LC 102 — Binary Tree Level Order Traversal","LC 572 — Subtree of Another Tree","LC 236 — Lowest Common Ancestor (classic)","LC 124 — Binary Tree Maximum Path Sum (hard)","LC 297 — Serialize and Deserialize Binary Tree","LC 543 — Diameter of Binary Tree","LC 100 — Same Tree","LC 105 — Construct BT from Preorder and Inorder","LC 1483 — Kth Ancestor of a Tree Node (binary lifting)"] },
+          { title: "Interview Pattern", items: ["Any tree question → think DFS first (preorder for construction, postorder for aggregation)","Level-by-level → BFS with queue","LCA → find where paths diverge in recursive DFS"] },
+        ],
+      },
+      {
+        id: "bst", label: "Binary Search Trees", color: "#2E8B57",
+        sections: [
+          { title: "Core Concepts", items: ["BST invariant: left < root < right (all nodes, not just children)","Inorder traversal of BST gives sorted sequence","Insert: recurse left if val < root else right, attach at null","Delete: 3 cases — no child, one child, two children (replace with inorder successor)","Validate BST: pass min/max bounds through recursion (not just parent check)","BST LCA: if both < root go left, if both > root go right, else root is LCA","Kth smallest: inorder traversal, count k"] },
+          { title: "Must-Do Problems", items: ["LC 98 — Validate Binary Search Tree","LC 701 — Insert into a BST","LC 450 — Delete Node in a BST","LC 235 — LCA of BST","LC 230 — Kth Smallest Element in BST","LC 108 — Convert Sorted Array to BST","LC 173 — BST Iterator (inorder with stack)","LC 669 — Trim a BST"] },
+          { title: "Interview Pattern", items: ["Validate BST → bounds propagation (not just child check)","BST + sorted output → inorder","BST LCA → leverage ordering property"] },
+        ],
+      },
+      {
+        id: "generic-trees", label: "Generic Trees (N-ary)", color: "#228B22",
+        sections: [
+          { title: "Core Concepts", items: ["Node has children list, not just left/right","DFS: for child in node.children: dfs(child)","BFS: same as binary tree, just enqueue all children","Diameter: longest path = max sum of two longest child depths","Path sum: same DFS logic but iterate children","Euler tour: enter/exit timestamps for LCA queries"] },
+          { title: "Must-Do Problems", items: ["LC 429 — N-ary Tree Level Order Traversal","LC 559 — Maximum Depth of N-ary Tree","LC 590 — N-ary Tree Postorder Traversal","LC 589 — N-ary Tree Preorder Traversal","LC 1519 — Number of Nodes in the Sub-Tree With the Same Label"] },
+          { title: "Interview Pattern", items: ["N-ary = binary tree with children array; same DFS/BFS templates","Euler tour enables O(1) LCA with sparse table (advanced)"] },
+        ],
+      },
+      {
+        id: "tries", label: "Tries", color: "#FF69B4",
+        sections: [
+          { title: "Core Concepts", items: ["TrieNode: children dict (or array[26]), is_end bool","Insert: O(L) where L = word length","Search / startsWith: O(L) walk","Delete: mark is_end=False, prune if no children (careful)","Compressed trie: merge single-child nodes (Patricia trie)","XOR trie: for max XOR pair, insert bits from MSB to LSB"] },
+          { title: "Must-Do Problems", items: ["LC 208 — Implement Trie (Prefix Tree)","LC 211 — Design Add and Search Words (wildcard with DFS)","LC 212 — Word Search II (Trie + backtracking on grid)","LC 421 — Maximum XOR of Two Numbers (XOR trie)","LC 1268 — Search Suggestions System","LC 745 — Prefix and Suffix Search (modified trie keys)"] },
+          { title: "Interview Pattern", items: ["Prefix queries → Trie always","Max XOR pair → binary trie on bit representation","Word board problems → Trie + DFS backtracking"] },
+        ],
+      },
+      {
+        id: "grid-bfs", label: "Floodfill, Backtracking & BFS on Grids", color: "#00CED1",
+        sections: [
+          { title: "Core Concepts", items: ["4-directional: dirs = [(0,1),(0,-1),(1,0),(-1,0)]","BFS on grid: shortest path in unweighted grid, O(rows * cols)","DFS/Floodfill: mark visited in-place (restore if backtracking)","Multi-source BFS: enqueue all sources at start (e.g. all 1s or all gates)","0-1 BFS: deque, push to front if cost 0, back if cost 1","Backtracking on grid: visited set or in-place mark, restore on unwind"] },
+          { title: "Must-Do Problems", items: ["LC 200 — Number of Islands (DFS floodfill)","LC 130 — Surrounded Regions (boundary DFS)","LC 733 — Flood Fill","LC 994 — Rotting Oranges (multi-source BFS)","LC 127 — Word Ladder (BFS, word graph)","LC 79 — Word Search (backtracking on grid)","LC 1091 — Shortest Path in Binary Matrix (BFS)","LC 542 — 01 Matrix (multi-source BFS from 0s)","LC 1293 — Shortest Path in Grid with Obstacles (BFS + state = pos + k)"] },
+          { title: "Interview Pattern", items: ["Shortest path in unweighted grid → BFS","Connected component / fill → DFS","Multiple starting points → multi-source BFS (enqueue all at step 0)"] },
+        ],
+      },
+      {
+        id: "graphs", label: "Graphs, BFS/DFS, Union-Find", color: "#FF4500",
+        sections: [
+          { title: "Core Concepts", items: ["Representations: adjacency list (sparse), matrix (dense), edge list","BFS: level-by-level, shortest path in unweighted graphs","DFS: cycle detection (white/gray/black coloring), connected components","Union-Find (DSU): union by rank + path compression → near O(1) amortized","DSU use cases: connected components, MST (Kruskal), cycle detection in undirected","Detect cycle directed: DFS with recursion stack (gray node = cycle)","Detect cycle undirected: DFS with parent tracking or DSU"] },
+          { title: "Must-Do Problems", items: ["LC 133 — Clone Graph (BFS/DFS)","LC 207 — Course Schedule (cycle in directed graph)","LC 210 — Course Schedule II (topological sort)","LC 684 — Redundant Connection (DSU find cycle)","LC 685 — Redundant Connection II (directed, harder)","LC 323 — Number of Connected Components (DSU or DFS)","LC 547 — Number of Provinces (DSU)","LC 261 — Graph Valid Tree (DSU + edge count)","LC 1971 — Find if Path Exists in Graph"] },
+          { title: "Interview Pattern", items: ["Connected components → DSU or DFS","Detect cycle directed → DFS coloring","Dynamic connectivity → DSU"] },
+        ],
+      },
+      {
+        id: "shortest-path", label: "Shortest Path Algorithms", color: "#DC143C",
+        sections: [
+          { title: "Core Concepts", items: ["BFS: unweighted graphs, O(V+E)","Dijkstra: non-negative weights, O((V+E) log V) with min-heap","Bellman-Ford: negative weights, detect negative cycles, O(VE)","Floyd-Warshall: all-pairs shortest path, O(V³), DP on intermediate nodes","Prim's MST: greedy, grow tree with min edge, O((V+E) log V)","Kruskal's MST: sort edges, add if no cycle (DSU), O(E log E)","A*: Dijkstra + heuristic for directed search"] },
+          { title: "Must-Do Problems", items: ["LC 743 — Network Delay Time (Dijkstra)","LC 787 — Cheapest Flights K Stops (Bellman-Ford variant)","LC 778 — Swim in Rising Water (Dijkstra or binary search)","LC 1334 — Find City With Smallest Number of Neighbors (Floyd-Warshall)","LC 1584 — Min Cost to Connect All Points (Prim's or Kruskal)","LC 1631 — Path With Minimum Effort (Dijkstra on grid)","LC 882 — Reachable Nodes in Subdivided Graph (Dijkstra)"] },
+          { title: "Interview Pattern", items: ["Single source, non-negative weights → Dijkstra","Negative weights → Bellman-Ford","All pairs → Floyd-Warshall (small V only)","MST → Kruskal (sparse) or Prim's (dense)"] },
+        ],
+      },
+      {
+        id: "topo-sort", label: "Topological Sort", color: "#8B0000",
+        sections: [
+          { title: "Core Concepts", items: ["Only on DAGs (directed acyclic graphs)","Kahn's algorithm (BFS): in-degree array, queue all 0-in-degree nodes","DFS-based: postorder finish time (reverse = topo order)","Cycle detection: if processed nodes < total nodes, cycle exists (Kahn's)","Course scheduling, build systems, task ordering all = topo sort","Lex smallest topo sort: use min-heap instead of queue in Kahn's"] },
+          { title: "Must-Do Problems", items: ["LC 207 — Course Schedule (detect cycle)","LC 210 — Course Schedule II (return order)","LC 269 — Alien Dictionary (build graph from ordering, topo sort)","LC 310 — Minimum Height Trees (reverse topo: trim leaves inward)","LC 2115 — Find All Possible Recipes from Given Supplies","LC 1857 — Largest Color Value in a Directed Graph (topo + DP)"] },
+          { title: "Interview Pattern", items: ["Ordering with dependencies → Kahn's topo sort","Detect cycle in directed → Kahn's (leftover nodes) or DFS coloring","Leaf-trimming → reverse topo (work inward from leaves)"] },
+        ],
+      },
+      {
+        id: "dp", label: "Dynamic Programming (1D, 2D, Tree DP)", color: "#4B0082",
+        sections: [
+          { title: "Core Concepts", items: ["Identify: optimal substructure + overlapping subproblems","State definition is everything — get this right first","1D DP: dp[i] depends on dp[i-1] or dp[j] for j < i","2D DP: dp[i][j] — two sequences, grid paths, partitions","LCS: dp[i][j] = dp[i-1][j-1]+1 if match else max(dp[i-1][j], dp[i][j-1])","Knapsack: 0/1 iterate items, then capacity backward; unbounded iterate forward","DP on trees: postorder DFS, aggregate child results","Bitmask DP: dp[mask] for subsets of small sets (n ≤ 20)"] },
+          { title: "Must-Do Problems", items: ["LC 70 — Climbing Stairs (base 1D DP)","LC 322 — Coin Change (unbounded knapsack)","LC 300 — Longest Increasing Subsequence (patience sort O(n log n))","LC 1143 — Longest Common Subsequence","LC 72 — Edit Distance","LC 312 — Burst Balloons (interval DP, hard)","LC 416 — Partition Equal Subset Sum (0/1 knapsack)","LC 518 — Coin Change II (count combinations)","LC 337 — House Robber III (tree DP)","LC 124 — Binary Tree Maximum Path Sum (tree DP)","LC 1335 — Minimum Difficulty of Job Schedule (2D DP)","LC 1547 — Minimum Cost to Cut a Stick (interval DP)","LC 847 — Shortest Path Visiting All Nodes (BFS + bitmask DP)"] },
+          { title: "Interview Pattern", items: ["Start: define state, base case, transition, then code","Sequence pair problems → 2D DP (LCS, edit distance family)","Subsets of small n → bitmask DP","Tree aggregation → postorder DFS returning tuple of states"] },
+        ],
+      },
+      {
+        id: "advanced-trees", label: "Treaps, AVL, Red-Black Trees", color: "#708090",
+        sections: [
+          { title: "Core Concepts", items: ["AVL Tree: height-balanced BST; balance factor ∈ {-1, 0, 1}; 4 rotations (LL, RR, LR, RL)","Red-Black Tree: 5 properties (root black, red nodes have black children, equal black height); O(log n) all ops","Treap: BST on keys + heap on random priorities; split and merge as primitives","In interviews: usually don't implement — know properties, trade-offs, why they exist","Practical: Python's sortedcontainers.SortedList uses a B-tree variant","Know when to use: balanced BST when you need order statistics or range queries on dynamic data"] },
+          { title: "Must-Do Problems", items: ["LC 218 — Skyline (SortedList / balanced BST application)","LC 480 — Sliding Window Median (SortedList)","LC 327 — Count of Range Sum (can use BIT or balanced BST)","Implement AVL insert + rotations from scratch (interview classic at FAANG)","Understand treap split/merge (competitive programming staple)"] },
+          { title: "Interview Pattern", items: ["In interviews: know properties, not full implementation (unless asked explicitly)","Use Python SortedList as proxy for balanced BST in coding rounds","Treap ≈ implicit randomized BST — useful for rope problems"] },
+        ],
+      },
+    ];
+
+    const difficultyColors = {
+      "Core Concepts": "#4ECDC4",
+      "Must-Do Problems": "#FF6B6B",
+      "Interview Pattern": "#F7DC6F",
+    };
+
+    function App() {
+      const [selected, setSelected] = useState(topics[0].id);
+      const [openSections, setOpenSections] = useState({ "Core Concepts": true, "Must-Do Problems": true, "Interview Pattern": true });
+      const [search, setSearch] = useState("");
+      const [sidebarOpen, setSidebarOpen] = useState(false);
+
+      const current = topics.find((t) => t.id === selected);
+      const filtered = search.trim()
+        ? topics.filter((t) =>
+            t.label.toLowerCase().includes(search.toLowerCase()) ||
+            t.sections.some((s) => s.items.some((item) => item.toLowerCase().includes(search.toLowerCase())))
+          )
+        : topics;
+
+      const toggleSection = (title) => {
+        setOpenSections((prev) => ({ ...prev, [title]: !prev[title] }));
+      };
+
+      const selectTopic = (id) => {
+        setSelected(id);
+        setSearch("");
+        setSidebarOpen(false);
+      };
+
+      return (
+        <div style={{ display: "flex", height: "100vh", background: "#0D0D0D", color: "#E8E8E8", overflow: "hidden" }}>
+          {/* Mobile overlay */}
+          {sidebarOpen && (
+            <div
+              onClick={() => setSidebarOpen(false)}
+              style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", zIndex: 10, display: window.innerWidth < 768 ? "block" : "none" }}
+            />
+          )}
+
+          {/* Sidebar */}
+          <div style={{
+            width: "260px", minWidth: "260px",
+            background: "#111", borderRight: "1px solid #1E1E1E",
+            display: "flex", flexDirection: "column", overflow: "hidden",
+            position: window.innerWidth < 768 ? "fixed" : "relative",
+            left: window.innerWidth < 768 ? (sidebarOpen ? 0 : "-260px") : 0,
+            top: 0, bottom: 0, zIndex: 20,
+            transition: "left 0.25s ease",
+          }}>
+            <div style={{ padding: "20px 16px 12px", borderBottom: "1px solid #1E1E1E" }}>
+              <div style={{ fontSize: "10px", letterSpacing: "0.15em", color: "#555", marginBottom: "4px" }}>INTERVIEW PREP</div>
+              <div style={{ fontSize: "17px", fontWeight: "700", color: "#fff", letterSpacing: "-0.02em" }}>DSA Master Guide</div>
+              <div style={{ fontSize: "11px", color: "#444", marginTop: "2px" }}>{topics.length} topics · Fari 2025</div>
+            </div>
+            <div style={{ padding: "10px 12px" }}>
+              <input
+                placeholder="Search topics..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                style={{
+                  width: "100%", background: "#1A1A1A", border: "1px solid #2A2A2A",
+                  borderRadius: "4px", padding: "7px 10px", color: "#E8E8E8",
+                  fontSize: "12px", fontFamily: "inherit", outline: "none", boxSizing: "border-box",
+                }}
+              />
+            </div>
+            <div style={{ overflowY: "auto", flex: 1, padding: "4px 8px 16px" }}>
+              {filtered.map((topic) => (
+                <button key={topic.id} onClick={() => selectTopic(topic.id)} style={{
+                  display: "flex", alignItems: "center", gap: "10px",
+                  width: "100%", padding: "9px 10px", marginBottom: "2px",
+                  background: selected === topic.id ? "#1A1A1A" : "transparent",
+                  border: selected === topic.id ? `1px solid ${topic.color}33` : "1px solid transparent",
+                  borderRadius: "5px", cursor: "pointer", textAlign: "left",
+                  color: selected === topic.id ? "#fff" : "#888",
+                  fontSize: "12px", fontFamily: "inherit",
+                }}>
+                  <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: topic.color, flexShrink: 0, opacity: selected === topic.id ? 1 : 0.45 }} />
+                  {topic.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Main */}
+          <div style={{ flex: 1, overflowY: "auto", padding: "28px 36px" }}>
+            {/* Mobile menu button */}
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              style={{
+                display: window.innerWidth < 768 ? "block" : "none",
+                marginBottom: "16px", background: "#1A1A1A", border: "1px solid #2A2A2A",
+                color: "#999", padding: "8px 14px", borderRadius: "4px",
+                fontSize: "12px", cursor: "pointer", fontFamily: "inherit",
+              }}
+            >☰ Topics</button>
+
+            {current && (
+              <>
+                <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "28px" }}>
+                  <div style={{ width: "12px", height: "12px", borderRadius: "50%", background: current.color }} />
+                  <h1 style={{ margin: 0, fontSize: "20px", fontWeight: "700", letterSpacing: "-0.02em", color: "#fff" }}>
+                    {current.label}
+                  </h1>
+                  <span style={{ marginLeft: "auto", fontSize: "11px", color: "#333" }}>
+                    {topics.findIndex(t => t.id === current.id) + 1} / {topics.length}
+                  </span>
+                </div>
+
+                {current.sections.map((section) => (
+                  <div key={section.title} style={{ marginBottom: "20px" }}>
+                    <button onClick={() => toggleSection(section.title)} style={{
+                      display: "flex", alignItems: "center", gap: "10px",
+                      width: "100%", background: "none", border: "none",
+                      cursor: "pointer", padding: "0 0 10px", textAlign: "left", fontFamily: "inherit",
+                    }}>
+                      <div style={{ width: "3px", height: "14px", borderRadius: "2px", background: difficultyColors[section.title] || "#555" }} />
+                      <span style={{ fontSize: "10px", letterSpacing: "0.12em", color: difficultyColors[section.title] || "#aaa", fontWeight: "700" }}>
+                        {section.title.toUpperCase()}
+                      </span>
+                      <span style={{ marginLeft: "auto", color: "#333", fontSize: "13px" }}>
+                        {openSections[section.title] !== false ? "▼" : "▶"}
+                      </span>
+                    </button>
+
+                    {openSections[section.title] !== false && (
+                      <div style={{ background: "#111", border: "1px solid #1E1E1E", borderRadius: "6px", overflow: "hidden" }}>
+                        {section.items.map((item, idx) => (
+                          <div key={idx} style={{
+                            padding: "11px 16px",
+                            borderBottom: idx < section.items.length - 1 ? "1px solid #181818" : "none",
+                            fontSize: "13px", lineHeight: "1.65", color: "#C8C8C8",
+                            display: "flex", gap: "12px", alignItems: "flex-start",
+                          }}>
+                            <span style={{ color: "#2A2A2A", flexShrink: 0, marginTop: "2px", fontSize: "11px" }}>
+                              {String(idx + 1).padStart(2, "0")}
+                            </span>
+                            <span>{item}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+
+                <div style={{ display: "flex", gap: "12px", marginTop: "32px" }}>
+                  {topics.findIndex(t => t.id === current.id) > 0 && (
+                    <button
+                      onClick={() => setSelected(topics[topics.findIndex(t => t.id === current.id) - 1].id)}
+                      style={{ padding: "10px 18px", background: "#1A1A1A", border: "1px solid #2A2A2A", borderRadius: "5px", color: "#888", cursor: "pointer", fontSize: "12px", fontFamily: "inherit" }}
+                    >← Prev</button>
+                  )}
+                  {topics.findIndex(t => t.id === current.id) < topics.length - 1 && (
+                    <button
+                      onClick={() => setSelected(topics[topics.findIndex(t => t.id === current.id) + 1].id)}
+                      style={{ padding: "10px 18px", background: current.color + "18", border: `1px solid ${current.color}44`, borderRadius: "5px", color: current.color, cursor: "pointer", fontSize: "12px", fontFamily: "inherit", marginLeft: "auto" }}
+                    >Next →</button>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
